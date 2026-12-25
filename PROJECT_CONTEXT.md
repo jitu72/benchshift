@@ -22,6 +22,9 @@ M2–M7 implementation in progress; core domain and M1 verified.
 - 20-tick deterministic traces and fast-forward parity
 - Six-job goal and payout rules
 - Dual-generation save recovery and sandbox cloning helpers
+- Career inbox with six selectable briefs
+- Unified Session → AssemblyRules/WiringRules command validation
+- Live report panel for draw, score, temperature and status
 - Headless regression runner
 
 ## Test commands

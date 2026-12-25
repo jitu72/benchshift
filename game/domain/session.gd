@@ -32,11 +32,14 @@ func execute(command: Dictionary) -> Dictionary:
 	var reason := ""
 	match action:
 		"Connect":
-			if !candidate.mains and !candidate.panel_closed:
-				if command.get("source","") == "psu.pcie1" and command.get("destination","") == "gpu.pwr1":
-					candidate.gpu_lead_connected = true
-				else:
-					reason = "WRONG_LEAD"
+			var wiring := WiringRules.preview(candidate, str(command.get("source","")), str(command.get("destination","")))
+			if !wiring.success:
+				reason = str(wiring.reason)
+			elif str(command.get("source","")) == "psu.pcie1" and str(command.get("destination","")) == "gpu.pwr1":
+				candidate.gpu_lead_connected = true
+				if !candidate.has("connections"):
+					candidate.connections = {}
+				candidate.connections["PCIe8"] = {"source":"psu.pcie1","destination":"gpu.pwr1"}
 		"Disconnect":
 			if candidate.mains:
 				reason = "MAINS_CONNECTED"
@@ -105,9 +108,12 @@ func _reject(reason: String) -> void:
 	rejected.emit(reason)
 
 func _preview_install(candidate: Dictionary, command: Dictionary) -> String:
-	if candidate.mains or candidate.power == "on":
-		return "POWERED_ON"
 	var uid := str(command.get("uid",""))
+	var host_uid := str(command.get("host_uid",""))
+	var anchor_id := str(command.get("anchor_id",""))
+	var preview := AssemblyRules.preview_install(candidate, uid, host_uid, anchor_id)
+	if !preview.success:
+		return str(preview.reason)
 	if uid == "ram.r4.8" and candidate.ram.size() < 2:
 		candidate.ram.append(uid)
 		return ""
@@ -130,9 +136,10 @@ func _preview_install(candidate: Dictionary, command: Dictionary) -> String:
 	return ""
 
 func _preview_remove(candidate: Dictionary, command: Dictionary) -> String:
-	if candidate.mains:
-		return "MAINS_CONNECTED"
 	var uid := str(command.get("uid",""))
+	var preview := AssemblyRules.preview_remove(candidate, uid)
+	if !preview.success:
+		return str(preview.reason)
 	if uid.begins_with("ram.") and uid in candidate.ram:
 		candidate.ram.erase(uid)
 	elif uid == "cooler.breeze" or uid == "cooler.tower":

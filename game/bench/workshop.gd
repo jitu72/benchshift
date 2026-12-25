@@ -161,6 +161,11 @@ func _build_ui() -> void:
 	report_panel.position = Vector2(16, 610)
 	report_panel.size = Vector2(600, 94)
 	ui.add_child(report_panel)
+	var report_label := Label.new()
+	report_label.name = "ReportLabel"
+	report_label.position = Vector2(12, 12)
+	report_label.text = "No test run"
+	report_panel.add_child(report_label)
 
 func _add_ui_button(parent: Node, text: String, callback: Callable) -> void:
 	var button := Button.new()
@@ -251,3 +256,12 @@ func _restore_report() -> void:
 	var report := session.latest_report
 	if report:
 		status.text += "  |  %s" % str(report.status).capitalize()
+		var report_label := report_panel.get_node_or_null("ReportLabel")
+		if report_label != null:
+			var metrics: Dictionary = report.get("metrics", {})
+			report_label.text = "Draw %s W  •  Score %s  •  Peak %s C  •  %s" % [
+				str(metrics.get("draw","—")),
+				str(metrics.get("score","—")),
+				str(metrics.get("peak_temp","—")),
+				str(report.status).capitalize()
+			]

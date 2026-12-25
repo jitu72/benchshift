@@ -15,3 +15,5 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Added release-job rules, stale-report rejection, save migration and sandbox clone regressions.
 - Added assembly and wiring evaluators, dual-slot save loading, 20-tick traces and fast-forward parity.
 - Attempted visual capture; real viewport capture remains pending because virtual display tooling is unavailable.
+- Added a six-job career inbox and live diagnostic report panel.
+- Unified session install/remove/wiring actions with pure compatibility evaluators.
