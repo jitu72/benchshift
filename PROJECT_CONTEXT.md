@@ -60,3 +60,4 @@ Pending: final visual review with a virtual display or graphical host, Blender-a
 - Reference authority: BENCHSHIFT_GAMEPLAY.png
 - Current pass: procedural case, board, GPU, cooler, RAM preview, workstation props and reference HUD in implementation
 - Rendered visual baseline: pending (headless rendering has no usable viewport texture; Xvfb unavailable without elevated privileges)
+- Verified feature commit: 7a7d11e33b9290dbeeca5442d9e2de245e4f4634
