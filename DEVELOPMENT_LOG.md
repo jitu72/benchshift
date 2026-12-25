@@ -3,3 +3,10 @@
 Append dated entries below as work occurs. Keep earlier entries intact.
 
 ## Activity
+
+### 2026-12-25
+- Created the Godot 4.8 project and repository structure.
+- Added typed GDScript catalog, session, machine simulation and save store.
+- Implemented the primitive 3D workshop and the Silent Screen repair command path.
+- Added headless regression coverage for reference scores, fit, wrong leads, stale revisions, saves and duplicate payouts.
+- Export presets and test runner are present; Linux and Windows export verification remain pending.

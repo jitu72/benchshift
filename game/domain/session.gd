@@ -1,0 +1,171 @@
+class_name BenchshiftSession
+extends RefCounted
+
+signal committed(command: Dictionary, revision: int)
+signal rejected(reason: String)
+
+var revision := 0
+var build_revision := 0
+var mode := "career"
+var build := {
+	"case":"case.dock32","board":"board.r4","cpu":"cpu.kite4",
+	"ram":["ram.r4.8"],"gpu":"gpu.arclet_s","storage":["storage.pebble_m"],
+	"psu":"psu.volt300","cooler":"cooler.breeze",
+	"pasted":true,"dust":false,"panel_closed":true,
+	"gpu_lead_connected":false,"mains":false,"power":"off"
+}
+var history: Array[Dictionary] = []
+var wallet := 0
+var reputation := 0
+var active_job := ""
+var baseline_report: Dictionary = {}
+var latest_report: Dictionary = {}
+var completed_jobs: Dictionary = {}
+
+func execute(command: Dictionary) -> Dictionary:
+	var expected := int(command.get("expected_revision", revision))
+	if expected != revision:
+		_reject("STALE_REVISION")
+		return {"success":false,"reason":"STALE_REVISION"}
+	var action := str(command.get("action",""))
+	var candidate := build.duplicate(true)
+	var reason := ""
+	match action:
+		"Connect":
+			if !candidate.mains and !candidate.panel_closed:
+				if command.get("source","") == "psu.pcie1" and command.get("destination","") == "gpu.pwr1":
+					candidate.gpu_lead_connected = true
+				else:
+					reason = "WRONG_LEAD"
+		"Disconnect":
+			if candidate.mains:
+				reason = "MAINS_CONNECTED"
+			elif command.get("destination","") == "gpu.pwr1":
+				candidate.gpu_lead_connected = false
+		"SetPower":
+			candidate.mains = bool(command.get("mains", false))
+			if candidate.mains:
+				candidate.power = "on"
+			else:
+				candidate.power = "off"
+		"TogglePanel":
+			if candidate.mains:
+				reason = "MAINS_CONNECTED"
+			else:
+				candidate.panel_closed = !candidate.panel_closed
+		"Install":
+			reason = _preview_install(candidate, command)
+		"Remove":
+			reason = _preview_remove(candidate, command)
+		"RunTest":
+			if candidate.mains:
+				latest_report = _run_report(candidate, str(command.get("workload","Arena")))
+			else:
+				reason = "NO_MAINS"
+		"SubmitJob":
+			reason = _submit_job(candidate)
+		"ResetJob":
+			candidate = _fresh_build()
+		_:
+			reason = "UNKNOWN_ACTION"
+	if reason != "":
+		_reject(reason)
+		return {"success":false,"reason":reason}
+	history.append(build.duplicate(true))
+	build = candidate
+	revision += 1
+	if action in ["Connect","Disconnect","SetPower","TogglePanel","RunTest","SubmitJob","ResetJob"]:
+		if action in ["Connect","Disconnect","TogglePanel","ResetJob"]:
+			build_revision += 1
+			latest_report = {}
+	committed.emit(command, revision)
+	return {"success":true,"reason":"","revision":revision,"build_revision":build_revision}
+
+func _reject(reason: String) -> void:
+	rejected.emit(reason)
+
+func _preview_install(candidate: Dictionary, command: Dictionary) -> String:
+	if candidate.mains or candidate.power == "on":
+		return "POWERED_ON"
+	var uid := str(command.get("uid",""))
+	if uid == "ram.r4.8" and candidate.ram.size() < 2:
+		candidate.ram.append(uid)
+		return ""
+	if uid == "cooler.tower":
+		candidate.cooler = uid
+		candidate.pasted = bool(command.get("paste", true))
+		return ""
+	if uid == "gpu.arclet_l":
+		var spare := int(Catalog.get_def(candidate.case).get("gpu_mm", 300)) - 310
+		if spare < 0:
+			return "FIT_LENGTH · Arclet L is %d mm too long for %s." % [abs(spare), Catalog.get_def(candidate.case).label]
+		candidate.gpu = uid
+		return ""
+	if uid.begins_with("gpu."):
+		candidate.gpu = uid
+	elif uid.begins_with("ram."):
+		candidate.ram.append(uid)
+	else:
+		return "UNKNOWN_PART"
+	return ""
+
+func _preview_remove(candidate: Dictionary, command: Dictionary) -> String:
+	if candidate.mains:
+		return "MAINS_CONNECTED"
+	var uid := str(command.get("uid",""))
+	if uid.begins_with("ram.") and uid in candidate.ram:
+		candidate.ram.erase(uid)
+	elif uid == "cooler.breeze" or uid == "cooler.tower":
+		candidate.cooler = ""
+		candidate.pasted = false
+	elif uid.begins_with("gpu."):
+		candidate.gpu = ""
+	else:
+		return "REMOVAL_BLOCKED"
+	return ""
+
+func _run_report(candidate: Dictionary, workload: String) -> Dictionary:
+	if candidate.get("gpu_lead_connected", false) == false and candidate.gpu != "":
+		return {"status":"fault","fault_codes":["VGA"],"workload":workload,"build_revision":build_revision,"metrics":{}}
+	var draw := MachineSim.full_load(candidate)
+	var psu := Catalog.get_def(candidate.psu)
+	if draw > int(psu.get("watts",0)):
+		return {"status":"fault","fault_codes":["SUPPLY"],"workload":workload,"build_revision":build_revision,"metrics":{"draw":draw}}
+	var score := 0
+	if workload == "Arena":
+		score = MachineSim.arena_score(candidate)
+	else:
+		score = MachineSim.render_score(candidate)
+	return {
+		"status":"pass","fault_codes":[],"workload":workload,
+		"build_revision":build_revision,"metrics":{
+			"draw":draw,"score":score,
+			"peak_temp":MachineSim.peak_temperature(candidate, workload)
+		}
+	}
+
+func _submit_job(candidate: Dictionary) -> String:
+	if !candidate.panel_closed:
+		return "PANEL_OPEN"
+	var report := latest_report
+	if report.get("status","") != "pass":
+		return "NO_PASSING_REPORT"
+	if int(report.get("build_revision",-1)) != build_revision:
+		return "STALE_REPORT"
+	if active_job == "job01" and int(report.metrics.get("score",0)) >= 60:
+		if completed_jobs.has(active_job):
+			return "ALREADY_SETTLED"
+		completed_jobs[active_job] = true
+		wallet += 35
+		reputation += 1
+		return ""
+	return "GOALS_NOT_MET"
+
+func _fresh_build() -> Dictionary:
+	return {
+		"case":"case.dock32","board":"board.r4","cpu":"cpu.kite4",
+		"ram":["ram.r4.8"],"gpu":"gpu.arclet_s","storage":["storage.pebble_m"],
+		"psu":"psu.volt300","cooler":"cooler.breeze",
+		"pasted":true,"dust":false,"panel_closed":true,
+		"gpu_lead_connected":false,"mains":false,"power":"off"
+	}

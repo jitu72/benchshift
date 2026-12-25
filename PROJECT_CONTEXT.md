@@ -1,0 +1,36 @@
+# Project Context
+
+## Toolchain
+- Engine: Godot 4.8 stable (6b1d9928d)
+- Project: `game/project.godot`
+- Renderer: Compatibility
+- Repository: `jitu72/benchshift`
+
+## Current milestone
+M1 implementation and headless verification.
+
+## Working features
+- Main menu, career/free-build routing
+- Primitive 3D workshop with bench, case, board, GPU and side panel
+- Authoritative session revision and build revision
+- PCIe8 connection command and state
+- Deterministic 203 W / 66 Arena reference simulation
+- Local JSON save
+- Headless regression runner
+
+## Test commands
+```bash
+./Godot_v4.8-stable_linux.x86_64 --headless --path game --import
+./Godot_v4.8-stable_linux.x86_64 --headless --path game --script res://tests/run_all.gd
+```
+
+## Actual outcomes
+- Godot 4.8 project import: pass
+- Headless regression suite: pass, 0 failures
+- Interactive headless smoke launch: pass
+- Linux export: pass at `dist/linux/Benchshift.x86_64`
+- Windows export: pass at `dist/windows/Benchshift.exe`
+- Windows executable launch and real visual review remain pending on this Linux host
+
+## Next executable task
+Run import and tests, fix parser/runtime failures, then expand the catalog and assembly commands.
