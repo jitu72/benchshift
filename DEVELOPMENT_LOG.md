@@ -42,3 +42,13 @@ Append dated entries below as work occurs. Keep earlier entries intact.
   Verified headless import and 0-failure regression suite before commit.
 - 2026-12-25 23:56 UTC | Git delivery | Passed
   Branch main, documentation commit 9f00322, push to origin/main verified at 9f003221f410edbc03eeea5edb8529897753399b.
+- 2026-12-26 00:37 UTC | Visual overhaul / reference analysis | Started
+  Inspected BENCHSHIFT_GAMEPLAY.png and recorded scene composition, hardware, lighting and UI targets.
+  Created feature/visual-overhaul and visual reference, gap, testing and asset documentation.
+  Next: run import/tests, render the deterministic Mission 02 capture, then iterate on the 3D scene.
+- 2026-12-26 00:45 UTC | Visual overhaul / implementation pass 1 | Passed
+  Replaced the sparse bench presentation with a dimensional chassis, framed motherboard, fin-stack cooler, detailed GPU geometry,
+  RAM slot ghost, curved cable bundles, repair mat, lamp, plant, trays, shelves/blinds and reference-style Mission 02 HUD.
+  Generated and imported original Dock 32, Reed 8, Arclet S and tower cooler GLB assets with Blender.
+  Godot import, 0-failure regression suite and Linux/Windows exports passed.
+  Headless texture capture was not available; Xvfb could not be installed without elevated privileges.

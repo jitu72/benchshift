@@ -54,3 +54,9 @@ Pending: final visual review with a virtual display or graphical host, Blender-a
 
 ## Latest delivery
 - Source commit: df65b4f
+
+## Visual overhaul
+- Branch: feature/visual-overhaul
+- Reference authority: BENCHSHIFT_GAMEPLAY.png
+- Current pass: procedural case, board, GPU, cooler, RAM preview, workstation props and reference HUD in implementation
+- Rendered visual baseline: pending (headless rendering has no usable viewport texture; Xvfb unavailable without elevated privileges)
