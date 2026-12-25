@@ -11,6 +11,9 @@ var status: Label
 var hint: Label
 var report_panel: PanelContainer
 var receipt_panel: PanelContainer
+var pick_controller: Node
+var orbit_yaw := 0.0
+var orbit_pitch := -12.0
 
 func _ready() -> void:
 	session = BenchshiftSession.new()
@@ -73,6 +76,11 @@ func _build_scene() -> void:
 	_add_board()
 	_add_gpu()
 	_add_lead()
+	pick_controller = preload("res://bench/pick_controller.gd").new()
+	pick_controller.configure(camera)
+	pick_controller.target_selected.connect(_on_pick_target)
+	add_child(pick_controller)
+	_tag_pick_targets()
 
 func _add_board() -> void:
 	var board := MeshInstance3D.new()
@@ -182,6 +190,22 @@ func _build_ui() -> void:
 	receipt_panel.add_child(receipt_label)
 	_add_ui_button(actions, "Close receipt", _close_receipt)
 
+	var tray := PanelContainer.new()
+	tray.position = Vector2(16, 560)
+	tray.size = Vector2(900, 132)
+	ui.add_child(tray)
+	var tray_label := Label.new()
+	tray_label.position = Vector2(12, 8)
+	tray_label.text = "PARTS TRAY"
+	tray_label.add_theme_font_size_override("font_size", 20)
+	tray.add_child(tray_label)
+	var tray_row := HBoxContainer.new()
+	tray_row.position = Vector2(12, 42)
+	tray_row.add_theme_constant_override("separation", 8)
+	tray.add_child(tray_row)
+	_add_part_card(tray_row, "Reed 8", "8 GB • R4")
+	_add_part_card(tray_row, "Arclet S", "GPU • 210 mm")
+
 func _add_ui_button(parent: Node, text: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = text
@@ -189,12 +213,48 @@ func _add_ui_button(parent: Node, text: String, callback: Callable) -> void:
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
+func _add_part_card(parent: Node, title: String, detail: String) -> void:
+	var card := Button.new()
+	card.text = title + "\n" + detail
+	card.custom_minimum_size = Vector2(160, 72)
+	card.pressed.connect(func() -> void:
+		hint.text = title + " selected • Choose a compatible anchor"
+	)
+	parent.add_child(card)
+
 func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.roughness = roughness
 	mat.metallic = 0.15
 	return mat
+
+func _tag_pick_targets() -> void:
+	_make_pick_proxy(panel, "case.panel")
+	_make_pick_proxy(gpu_node, "gpu.arclet_s")
+
+func _make_pick_proxy(visual: Node3D, target_id: String) -> void:
+	if visual == null:
+		return
+	visual.set_meta("target_id", target_id)
+	var body := StaticBody3D.new()
+	body.set_meta("target_id", target_id)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	if visual.mesh is BoxMesh:
+		box.size = visual.mesh.size
+	shape.shape = box
+	body.add_child(shape)
+	visual.add_child(body)
+
+func _on_pick_target(target_id: String) -> void:
+	match target_id:
+		"case.panel":
+			hint.text = "Side panel selected"
+		"gpu.arclet_s":
+			hint.text = "GPU selected • Power socket PWR_1"
+		_:
+			hint.text = "Selected " + target_id
 
 func _toggle_panel() -> void:
 	session.execute({"id":"panel","expected_revision":session.revision,"action":"TogglePanel","payload":{}})
@@ -262,11 +322,27 @@ func _input(event: InputEvent) -> void:
 				camera.look_at(Vector3(0,1.15,0))
 			KEY_ESCAPE:
 				_close_receipt()
+			KEY_LEFT:
+				camera.rotate(Vector3.UP, 0.08)
+			KEY_RIGHT:
+				camera.rotate(Vector3.UP, -0.08)
+			KEY_UP:
+				camera.rotate_object_local(Vector3.RIGHT, 0.06)
+			KEY_DOWN:
+				camera.rotate_object_local(Vector3.RIGHT, -0.06)
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera.position += camera.position.direction_to(Vector3(0,1.15,0)) * 0.15
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			camera.position -= camera.position.direction_to(Vector3(0,1.15,0)) * 0.15
+	elif event is InputEventMouseMotion:
+		if event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+			camera.rotate(Vector3.UP, -event.relative.x * 0.004)
+			camera.rotate_object_local(Vector3.RIGHT, -event.relative.y * 0.004)
+		elif event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+			var right: Vector3 = camera.global_transform.basis.x * event.relative.x * -0.002
+			var up: Vector3 = camera.global_transform.basis.y * event.relative.y * 0.002
+			camera.global_position += right + up
 
 func _save_profile() -> void:
 	var profile := {

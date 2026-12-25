@@ -28,6 +28,7 @@ M1–M5 implementation and M7 desktop export verification complete; M6 visual/ha
 - Persistent settings screen with mute, UI scale and reduced-motion values
 - Receipt history, settled run IDs, baseline reports and ordered startup fault priority
 - Receipt overlay and keyboard undo/camera controls
+- Ray picking proxies and right-drag/middle-drag camera navigation
 - Headless regression runner
 
 ## Test commands

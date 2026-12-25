@@ -21,3 +21,7 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Added ordered POST fault priority and persisted receipt/baseline records for settlement replay.
 - Final release recipe passed: import, 0-failure headless suite, Linux export, Windows export, and exported Linux smoke.
 - Added receipt overlay, wheel zoom, F/R camera controls and Ctrl+Z undo.
+- 2026-12-25 23:55 UTC | M6 / interaction | In progress, passed
+  Added 3D ray picking proxies, target selection, parts tray data cards, right-drag orbit, middle-drag pan and arrow-key camera movement.
+  Godot import and headless suite passed with 0 failures.
+  Next: rebuild desktop exports and commit/push the interaction pass.
