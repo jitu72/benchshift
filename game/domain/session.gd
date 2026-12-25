@@ -64,6 +64,26 @@ func execute(command: Dictionary) -> Dictionary:
 				reason = "NO_MAINS"
 		"SubmitJob":
 			reason = _submit_job(candidate)
+		"ReservePart":
+			var uid := str(command.get("uid",""))
+			if Catalog.get_def(uid).is_empty():
+				reason = "UNKNOWN_PART"
+			else:
+				candidate["reserved"] = uid
+		"ReturnPart":
+			candidate.erase("reserved")
+		"CleanExhaust":
+			if candidate.mains:
+				reason = "MAINS_CONNECTED"
+			elif !candidate.panel_closed:
+				candidate.dust = false
+			else:
+				reason = "PANEL_CLOSED"
+		"Undo":
+			if history.is_empty():
+				reason = "HISTORY_EMPTY"
+			else:
+				candidate = history.pop_back().duplicate(true)
 		"ResetJob":
 			candidate = _fresh_build()
 		_:
@@ -127,22 +147,9 @@ func _preview_remove(candidate: Dictionary, command: Dictionary) -> String:
 func _run_report(candidate: Dictionary, workload: String) -> Dictionary:
 	if candidate.get("gpu_lead_connected", false) == false and candidate.gpu != "":
 		return {"status":"fault","fault_codes":["VGA"],"workload":workload,"build_revision":build_revision,"metrics":{}}
-	var draw := MachineSim.full_load(candidate)
-	var psu := Catalog.get_def(candidate.psu)
-	if draw > int(psu.get("watts",0)):
-		return {"status":"fault","fault_codes":["SUPPLY"],"workload":workload,"build_revision":build_revision,"metrics":{"draw":draw}}
-	var score := 0
-	if workload == "Arena":
-		score = MachineSim.arena_score(candidate)
-	else:
-		score = MachineSim.render_score(candidate)
-	return {
-		"status":"pass","fault_codes":[],"workload":workload,
-		"build_revision":build_revision,"metrics":{
-			"draw":draw,"score":score,
-			"peak_temp":MachineSim.peak_temperature(candidate, workload)
-		}
-	}
+	var report := MachineSim.run_ticks(candidate, workload, false)
+	report["build_revision"] = build_revision
+	return report
 
 func _submit_job(candidate: Dictionary) -> String:
 	if !candidate.panel_closed:

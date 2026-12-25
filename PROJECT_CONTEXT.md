@@ -7,7 +7,7 @@
 - Repository: `jitu72/benchshift`
 
 ## Current milestone
-M2–M4 implementation with M1 verified; M5–M7 hardening in progress.
+M2–M7 implementation in progress; core domain and M1 verified.
 
 ## Working features
 - Main menu, career/free-build routing
@@ -18,6 +18,10 @@ M2–M4 implementation with M1 verified; M5–M7 hardening in progress.
 - Local JSON save
 - Six-job career rule table with unlock and payout definitions
 - Catalog coverage for all 15 MVP and release parts
+- Pure assembly and wiring compatibility rules
+- 20-tick deterministic traces and fast-forward parity
+- Six-job goal and payout rules
+- Dual-generation save recovery and sandbox cloning helpers
 - Headless regression runner
 
 ## Test commands
@@ -34,6 +38,7 @@ M2–M4 implementation with M1 verified; M5–M7 hardening in progress.
 - Windows export: pass at `dist/windows/Benchshift.exe`
 - Windows executable launch and real visual review remain pending on this Linux host
 - Remaining limitations: modeled assembly is represented as a valid command/state loop with primitive meshes; final Blender-authored GLBs and hardware profiling remain pending.
+- Visual capture script exists, but Xvfb/Blender visual tooling is unavailable on this host.
 
 ## Next executable task
 Run import and tests, fix parser/runtime failures, then expand the catalog and assembly commands.

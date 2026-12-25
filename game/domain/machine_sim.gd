@@ -65,3 +65,43 @@ static func peak_temperature(build: Dictionary, workload: String) -> float:
 		temp += 0.25 * (target - temp)
 		temp = snapped(temp, 0.01)
 	return temp
+
+static func run_ticks(build: Dictionary, workload: String, fast_forward: bool = false) -> Dictionary:
+	var draw := full_load(build)
+	var psu := Catalog.get_def(build.get("psu",""))
+	if draw > int(psu.get("watts",0)):
+		return {
+			"status":"fault","fault_codes":["SUPPLY"],"workload":workload,
+			"trace":[],"metrics":{"draw":draw,"peak_temp":30.0,"score":0,"throttle":false}
+		}
+	if build.get("gpu","") != "" and !build.get("gpu_lead_connected",false):
+		return {
+			"status":"fault","fault_codes":["VGA"],"workload":workload,
+			"trace":[],"metrics":{"draw":draw,"peak_temp":30.0,"score":0,"throttle":false}
+		}
+	var cpu_def: Dictionary = Catalog.get_def(build.get("cpu",""))
+	var cooler_def: Dictionary = Catalog.get_def(build.get("cooler",""))
+	var cpu_watts := int(cpu_def.get("watts",0))
+	var target := 25.0 + 45.0 * float(cpu_watts) / float(cooler_def.get("rating",75))
+	if !build.get("pasted",false):
+		target += 20.0
+	if build.get("dust",false):
+		target += 8.0
+	if !build.get("panel_closed",true):
+		target -= 3.0
+	var temp := 30.0
+	var trace: Array[Dictionary] = []
+	for tick in range(20):
+		temp += 0.25 * (target - temp)
+		temp = snapped(temp,0.01)
+		var score := arena_score(build) if workload == "Arena" else render_score(build)
+		trace.append({"tick":tick + 1,"temp":temp,"draw":draw,"score":score})
+	var throttle := temp >= 85.0
+	var peak := temp
+	var final_score := arena_score(build) if workload == "Arena" else render_score(build)
+	if throttle:
+		final_score = floori(float(final_score) * 0.70)
+	return {
+		"status":"pass","fault_codes":[],"workload":workload,"trace":trace,
+		"metrics":{"draw":draw,"peak_temp":peak,"score":final_score,"throttle":throttle}
+	}

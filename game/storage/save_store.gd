@@ -17,15 +17,33 @@ static func save_profile(profile: Dictionary) -> bool:
 	if check == null:
 		return false
 	check.close()
-	return DirAccess.rename_absolute(temp, final) == OK
+	var renamed := DirAccess.rename_absolute(temp, final)
+	if renamed != OK:
+		return false
+	var mirror := "user://profile_b.json"
+	var mirror_file := FileAccess.open(mirror, FileAccess.WRITE)
+	if mirror_file == null:
+		return true
+	mirror_file.store_string(JSON.stringify(profile))
+	mirror_file.flush()
+	mirror_file.close()
+	return true
 
 static func load_profile() -> Dictionary:
-	var file := FileAccess.open("user://profile_a.json", FileAccess.READ)
-	if file == null:
+	var candidates: Array[Dictionary] = []
+	for path in ["user://profile_a.json","user://profile_b.json"]:
+		var file := FileAccess.open(path, FileAccess.READ)
+		if file == null:
+			continue
+		var parsed: Variant = JSON.parse_string(file.get_as_text())
+		file.close()
+		if parsed is Dictionary:
+			candidates.append(parsed)
+	if candidates.is_empty():
 		return {}
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	file.close()
-	return parsed if parsed is Dictionary else {}
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("generation",0)) > int(b.get("generation",0)))
+	return candidates[0]
 
 static func migrate_profile(profile: Dictionary) -> Dictionary:
 	if int(profile.get("schema", 0)) == 1:

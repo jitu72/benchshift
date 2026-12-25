@@ -20,6 +20,9 @@ func _run() -> void:
 	test_release_job_rules()
 	test_stale_report_submission()
 	test_save_migration_and_sandbox_clone()
+	test_assembly_fit_and_generation()
+	test_wiring_pairs()
+	test_twenty_tick_fast_forward()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -154,6 +157,38 @@ func test_save_migration_and_sandbox_clone() -> void:
 	check(int(migrated.get("schema",0)) == 1 and int(migrated.get("wallet",-1)) == 35, "legacy save migration")
 	var sandbox := SaveStore.clone_sandbox({"active_job":"job01","completed_runs":["job01"],"receipts":[{"job":"job01"}],"mode":"career","wallet":35})
 	check(sandbox.mode == "sandbox" and sandbox.active_job == "" and sandbox.completed_runs.is_empty(), "sandbox clone isolation")
+
+func test_assembly_fit_and_generation() -> void:
+	var build := _reference_build()
+	build.panel_closed = false
+	var mismatch := AssemblyRules.preview_install(build, "ram.r5.16", "mb1", "A2")
+	check(!mismatch.success and mismatch.reason == "GENERATION_MISMATCH", "RAM generation mismatch")
+	build.case = "case.dock32"
+	var dock32 := AssemblyRules.preview_install(build, "gpu.arclet_l", "case", "x16")
+	check(!dock32.success and dock32.reason == "FIT_LENGTH", "Dock32 GPU fit rejection")
+	build.case = "case.dock36"
+	build.gpu = ""
+	var dock36 := AssemblyRules.preview_install(build, "gpu.arclet_l", "case", "x16")
+	check(dock36.success, "Dock36 GPU fit")
+	var paste_build := build.duplicate(true)
+	paste_build.cooler = ""
+	paste_build.cpu = "cpu.kite4"
+	check(AssemblyRules.apply_paste(paste_build).success, "paste CPU")
+
+func test_wiring_pairs() -> void:
+	var build := _reference_build()
+	build.panel_closed = false
+	build.mains = false
+	check(WiringRules.preview(build, "psu.eps", "board.eps").success, "EPS8 pair")
+	check(!WiringRules.preview(build, "psu.eps", "gpu.pwr1").success, "wrong wiring pair")
+
+func test_twenty_tick_fast_forward() -> void:
+	var build := _reference_build()
+	build.gpu_lead_connected = true
+	var normal := MachineSim.run_ticks(build, "Arena", false)
+	var fast := MachineSim.run_ticks(build, "Arena", true)
+	check(normal.trace.size() == 20 and fast.trace.size() == 20, "20 tick trace")
+	check(normal.metrics.score == 66 and fast.metrics.score == 66, "normal and fast-forward match")
 
 func _reference_build() -> Dictionary:
 	return {

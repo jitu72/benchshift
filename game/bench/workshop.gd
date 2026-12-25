@@ -44,8 +44,7 @@ func _build_scene() -> void:
 
 	camera = Camera3D.new()
 	camera.current = true
-	camera.position = Vector3(4.2, 3.0, 5.8)
-	camera.look_at(Vector3(0, 1.15, 0))
+	camera.look_at_from_position(Vector3(4.2, 3.0, 5.8), Vector3(0, 1.15, 0), Vector3.UP)
 	camera.fov = 40
 	add_child(camera)
 
