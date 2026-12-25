@@ -13,6 +13,7 @@ var build := {
 	"psu":"psu.volt300","cooler":"cooler.breeze",
 	"pasted":true,"dust":false,"panel_closed":true,
 	"gpu_lead_connected":false,"mains":false,"power":"off"
+	,"atx24_connected":true,"cooler_fan_connected":true
 }
 var history: Array[Dictionary] = []
 var wallet := 0
@@ -21,6 +22,8 @@ var active_job := ""
 var baseline_report: Dictionary = {}
 var latest_report: Dictionary = {}
 var completed_jobs: Dictionary = {}
+var receipts: Array[Dictionary] = []
+var settled_run_ids: Dictionary = {}
 
 func execute(command: Dictionary) -> Dictionary:
 	var expected := int(command.get("expected_revision", revision))
@@ -63,6 +66,8 @@ func execute(command: Dictionary) -> Dictionary:
 		"RunTest":
 			if candidate.mains:
 				latest_report = _run_report(candidate, str(command.get("workload","Arena")))
+				if baseline_report.is_empty():
+					baseline_report = latest_report.duplicate(true)
 			else:
 				reason = "NO_MAINS"
 		"SubmitJob":
@@ -152,6 +157,15 @@ func _preview_remove(candidate: Dictionary, command: Dictionary) -> String:
 	return ""
 
 func _run_report(candidate: Dictionary, workload: String) -> Dictionary:
+	if !candidate.get("mains",false) or candidate.get("psu","") == "":
+		return {"status":"fault","fault_codes":["SUPPLY"],"workload":workload,"build_revision":build_revision,"metrics":{}}
+	if candidate.get("cpu","") == "" or candidate.get("atx24_connected",false) == false:
+		return {"status":"fault","fault_codes":["CPU"],"workload":workload,"build_revision":build_revision,"metrics":{}}
+	var memory_count: int = candidate.get("ram", []).size()
+	if memory_count == 0:
+		return {"status":"fault","fault_codes":["DRAM"],"workload":workload,"build_revision":build_revision,"metrics":{}}
+	if candidate.get("cooler","") == "" or candidate.get("cooler_fan_connected",false) == false:
+		return {"status":"fault","fault_codes":["COOLING"],"workload":workload,"build_revision":build_revision,"metrics":{}}
 	if candidate.get("gpu_lead_connected", false) == false and candidate.gpu != "":
 		return {"status":"fault","fault_codes":["VGA"],"workload":workload,"build_revision":build_revision,"metrics":{}}
 	var report := MachineSim.run_ticks(candidate, workload, false)
@@ -168,16 +182,30 @@ func _submit_job(candidate: Dictionary) -> String:
 		return "STALE_REPORT"
 	if completed_jobs.has(active_job):
 		return "ALREADY_SETTLED"
+	var run_id := active_job + "-run"
+	if settled_run_ids.has(run_id):
+		return "ALREADY_SETTLED"
 	var goal_error: String = CareerRules.evaluate(active_job, candidate, report)
 	if goal_error != "":
 		return goal_error
 	completed_jobs[active_job] = true
 	var job: Dictionary = CareerRules.JOBS.get(active_job, {})
-	wallet += int(job.get("fee", 0))
+	var fee := int(job.get("fee", 0))
+	wallet += fee
 	if int(job.get("cap", 0)) > 0:
 		wallet += int(job.get("bonus", 0))
 	reputation += 1
+	settled_run_ids[run_id] = true
+	receipts.append({
+		"run_id":run_id,"job_id":active_job,"fee":fee,
+		"wallet":wallet,"reputation":reputation,
+		"baseline":baseline_report.duplicate(true),
+		"final":latest_report.duplicate(true)
+	})
+	if receipts.size() > 50:
+		receipts.pop_front()
 	return ""
+
 
 func _fresh_build() -> Dictionary:
 	return {
@@ -185,5 +213,6 @@ func _fresh_build() -> Dictionary:
 		"ram":["ram.r4.8"],"gpu":"gpu.arclet_s","storage":["storage.pebble_m"],
 		"psu":"psu.volt300","cooler":"cooler.breeze",
 		"pasted":true,"dust":false,"panel_closed":true,
-		"gpu_lead_connected":false,"mains":false,"power":"off"
+		"gpu_lead_connected":false,"mains":false,"power":"off",
+		"atx24_connected":true,"cooler_fan_connected":true
 	}

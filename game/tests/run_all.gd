@@ -24,6 +24,7 @@ func _run() -> void:
 	test_wiring_pairs()
 	test_twenty_tick_fast_forward()
 	test_settings_roundtrip()
+	test_receipt_and_fault_priority()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -197,10 +198,30 @@ func test_settings_roundtrip() -> void:
 	var loaded := SaveStore.load_settings()
 	check(int(loaded.get("ui_scale",100)) == 150 and bool(loaded.get("mute",false)), "settings roundtrip")
 
+func test_receipt_and_fault_priority() -> void:
+	var session := BenchshiftSession.new()
+	session.build.mains = true
+	session.build.atx24_connected = false
+	var cpu_report := session._run_report(session.build, "Arena")
+	check(cpu_report.fault_codes.has("CPU"), "CPU fault priority")
+	session.build.atx24_connected = true
+	session.build.gpu_lead_connected = true
+	session.build.mains = true
+	session.build.panel_closed = true
+	session.build.ram = ["ram.r4.8", "ram.r4.8"]
+	session.active_job = "job01"
+	session.build_revision = 1
+	var report := session._run_report(session.build, "Arena")
+	session.latest_report = report
+	report.build_revision = 1
+	var submitted := session.execute({"id":"receipt","expected_revision":session.revision,"action":"SubmitJob"})
+	check(submitted.success and session.receipts.size() == 1, "one receipt created")
+
 func _reference_build() -> Dictionary:
 	return {
 		"case":"case.dock32","board":"board.r4","cpu":"cpu.kite4",
 		"ram":["ram.r4.8","ram.r4.8"],"gpu":"gpu.arclet_s",
 		"storage":["storage.pebble_m"],"psu":"psu.volt300","cooler":"cooler.breeze",
-		"pasted":true,"dust":false,"panel_closed":true,"gpu_lead_connected":true
+		"pasted":true,"dust":false,"panel_closed":true,"gpu_lead_connected":true,
+		"atx24_connected":true,"cooler_fan_connected":true
 	}

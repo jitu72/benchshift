@@ -26,6 +26,7 @@ M2–M7 implementation in progress; core domain and M1 verified.
 - Unified Session → AssemblyRules/WiringRules command validation
 - Live report panel for draw, score, temperature and status
 - Persistent settings screen with mute, UI scale and reduced-motion values
+- Receipt history, settled run IDs, baseline reports and ordered startup fault priority
 - Headless regression runner
 
 ## Test commands

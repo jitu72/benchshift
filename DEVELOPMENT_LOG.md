@@ -18,3 +18,4 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Added a six-job career inbox and live diagnostic report panel.
 - Unified session install/remove/wiring actions with pure compatibility evaluators.
 - Added persistent settings roundtrips for mute and accessibility values.
+- Added ordered POST fault priority and persisted receipt/baseline records for settlement replay.
