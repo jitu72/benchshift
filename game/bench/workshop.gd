@@ -10,6 +10,7 @@ var ui: Control
 var status: Label
 var hint: Label
 var report_panel: PanelContainer
+var receipt_panel: PanelContainer
 
 func _ready() -> void:
 	session = BenchshiftSession.new()
@@ -154,6 +155,7 @@ func _build_ui() -> void:
 	_add_ui_button(actions, "Restore mains", _restore_mains)
 	_add_ui_button(actions, "Run Arena", _run_arena)
 	_add_ui_button(actions, "Submit job", _submit_job)
+	_add_ui_button(actions, "Undo last change", _undo)
 	_add_ui_button(actions, "Save profile", _save_profile)
 	_add_ui_button(actions, "Back to menu", _back_menu)
 
@@ -166,6 +168,19 @@ func _build_ui() -> void:
 	report_label.position = Vector2(12, 12)
 	report_label.text = "No test run"
 	report_panel.add_child(report_label)
+
+	receipt_panel = PanelContainer.new()
+	receipt_panel.position = Vector2(400, 220)
+	receipt_panel.size = Vector2(480, 280)
+	receipt_panel.visible = false
+	ui.add_child(receipt_panel)
+	var receipt_label := Label.new()
+	receipt_label.name = "ReceiptLabel"
+	receipt_label.position = Vector2(16, 16)
+	receipt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	receipt_label.size = Vector2(448, 248)
+	receipt_panel.add_child(receipt_label)
+	_add_ui_button(actions, "Close receipt", _close_receipt)
 
 func _add_ui_button(parent: Node, text: String, callback: Callable) -> void:
 	var button := Button.new()
@@ -208,6 +223,50 @@ func _submit_job() -> void:
 	})
 	if result.success:
 		hint.text = "Delivered • Wallet: %d credits • Reputation: %d" % [session.wallet, session.reputation]
+		_show_receipt()
+
+func _undo() -> void:
+	session.execute({
+		"id":"undo","expected_revision":session.revision,"action":"Undo"
+	})
+
+func _show_receipt() -> void:
+	if session.receipts.is_empty():
+		return
+	var receipt: Dictionary = session.receipts.back()
+	var receipt_label := receipt_panel.get_node_or_null("ReceiptLabel")
+	if receipt_label != null:
+		receipt_label.text = "BENCHSHIFT SERVICE RECEIPT\n\nJob: %s\nLabor fee: %d credits\nWallet: %d credits\nReputation: %d\n\nBaseline: %s\nFinal: %s\n\nRun recorded once." % [
+			str(receipt.get("job_id","")),
+			int(receipt.get("fee",0)),
+			int(receipt.get("wallet",0)),
+			int(receipt.get("reputation",0)),
+			str(receipt.get("baseline",{}).get("status","")),
+			str(receipt.get("final",{}).get("status",""))
+		]
+	receipt_panel.visible = true
+
+func _close_receipt() -> void:
+	receipt_panel.visible = false
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		if event.ctrl_pressed and event.keycode == KEY_Z:
+			_undo()
+			return
+		match event.keycode:
+			KEY_F:
+				camera.look_at_from_position(Vector3(4.2,3.0,5.8), Vector3(0,1.15,0), Vector3.UP)
+			KEY_R:
+				camera.position = Vector3(4.2,3.0,5.8)
+				camera.look_at(Vector3(0,1.15,0))
+			KEY_ESCAPE:
+				_close_receipt()
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera.position += camera.position.direction_to(Vector3(0,1.15,0)) * 0.15
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera.position -= camera.position.direction_to(Vector3(0,1.15,0)) * 0.15
 
 func _save_profile() -> void:
 	var profile := {

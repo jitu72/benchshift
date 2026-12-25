@@ -22,5 +22,9 @@ Benchshift is an offline 3D PC building and repair simulator built with Godot 4.
 - F: focus
 - R: reset view
 - Esc: cancel
+- Ctrl+Z: undo
+- F: focus camera
+- R: reset camera
+- Wheel: zoom
 
 For a first repair, open the panel, connect the PCIe8 lead, close the panel, restore mains and run Arena.

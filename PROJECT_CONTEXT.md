@@ -27,6 +27,7 @@ M1–M5 implementation and M7 desktop export verification complete; M6 visual/ha
 - Live report panel for draw, score, temperature and status
 - Persistent settings screen with mute, UI scale and reduced-motion values
 - Receipt history, settled run IDs, baseline reports and ordered startup fault priority
+- Receipt overlay and keyboard undo/camera controls
 - Headless regression runner
 
 ## Test commands
