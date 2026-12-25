@@ -17,6 +17,9 @@ func _run() -> void:
 	test_career_sandbox_isolation()
 	test_mvp_payout_progression()
 	test_career_goal_rules()
+	test_release_job_rules()
+	test_stale_report_submission()
+	test_save_migration_and_sandbox_clone()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -114,6 +117,43 @@ func test_career_goal_rules() -> void:
 	check(CareerRules.evaluate("job02", build, report) != "", "job02 one-stick goal")
 	build.ram = ["ram.r4.8", "ram.r4.8"]
 	check(CareerRules.evaluate("job02", build, report) == "", "job02 repaired goal")
+
+func test_release_job_rules() -> void:
+	var build := _reference_build()
+	build.gpu = ""
+	build.ram = ["ram.r4.8", "ram.r4.8"]
+	build.storage = ["storage.pebble_s"]
+	var render_report := {"status":"pass","workload":"Render","metrics":{"score":60,"peak_temp":58.0},"build_revision":0}
+	check(CareerRules.evaluate("job05", build, render_report) == "", "job05 quiet build")
+	var derated := _reference_build()
+	derated.cpu = "cpu.kite8"
+	derated.cooler = "cooler.tower"
+	derated.ram = ["ram.r4.8", "ram.r4.8"]
+	derated.gpu = "gpu.arclet_l"
+	derated.psu = "psu.volt300"
+	var arena_report := {"status":"fault","workload":"Arena","metrics":{"draw":343},"build_revision":0}
+	check(CareerRules.evaluate("job06", derated, arena_report) != "", "job06 derated supply rejected")
+	derated.psu = "psu.volt550"
+	var healthy_report := {"status":"pass","workload":"Arena","metrics":{"score":105},"build_revision":0}
+	check(CareerRules.evaluate("job06", derated, healthy_report) == "", "job06 healthy Volt550")
+
+func test_stale_report_submission() -> void:
+	var session := BenchshiftSession.new()
+	session.active_job = "job01"
+	session.build.gpu_lead_connected = true
+	session.build.panel_closed = true
+	session.build.ram = ["ram.r4.8", "ram.r4.8"]
+	session.build_revision = 2
+	session.latest_report = {"status":"pass","workload":"Arena","metrics":{"score":66},"build_revision":1}
+	var result := session.execute({"id":"stale-submit","expected_revision":session.revision,"action":"SubmitJob"})
+	check(!result.success and result.reason == "STALE_REPORT", "stale report rejected")
+
+func test_save_migration_and_sandbox_clone() -> void:
+	var legacy := {"schema":0,"generation":1,"credits":35,"reputation":1}
+	var migrated := SaveStore.migrate_profile(legacy)
+	check(int(migrated.get("schema",0)) == 1 and int(migrated.get("wallet",-1)) == 35, "legacy save migration")
+	var sandbox := SaveStore.clone_sandbox({"active_job":"job01","completed_runs":["job01"],"receipts":[{"job":"job01"}],"mode":"career","wallet":35})
+	check(sandbox.mode == "sandbox" and sandbox.active_job == "" and sandbox.completed_runs.is_empty(), "sandbox clone isolation")
 
 func _reference_build() -> Dictionary:
 	return {

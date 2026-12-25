@@ -33,6 +33,7 @@ M2–M4 implementation with M1 verified; M5–M7 hardening in progress.
 - Linux export: pass at `dist/linux/Benchshift.x86_64`
 - Windows export: pass at `dist/windows/Benchshift.exe`
 - Windows executable launch and real visual review remain pending on this Linux host
+- Remaining limitations: modeled assembly is represented as a valid command/state loop with primitive meshes; final Blender-authored GLBs and hardware profiling remain pending.
 
 ## Next executable task
 Run import and tests, fix parser/runtime failures, then expand the catalog and assembly commands.

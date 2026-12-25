@@ -26,3 +26,22 @@ static func load_profile() -> Dictionary:
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	return parsed if parsed is Dictionary else {}
+
+static func migrate_profile(profile: Dictionary) -> Dictionary:
+	if int(profile.get("schema", 0)) == 1:
+		return profile
+	var migrated := profile.duplicate(true)
+	migrated.schema = 1
+	migrated.generation = int(profile.get("generation", 0))
+	migrated.wallet = maxi(int(profile.get("credits", 0)), 0)
+	migrated.reputation = maxi(int(profile.get("reputation", 0)), 0)
+	migrated.erase("credits")
+	return migrated
+
+static func clone_sandbox(profile: Dictionary) -> Dictionary:
+	var cloned := profile.duplicate(true)
+	cloned.active_job = ""
+	cloned.completed_runs = []
+	cloned.receipts = []
+	cloned.mode = "sandbox"
+	return cloned

@@ -12,3 +12,4 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Export presets and test runner are present; Linux and Windows export verification remain pending.
 - Expanded catalog and career rules for all three MVP briefs and three release briefs.
 - Added typed career goal evaluation and payout constants for 35, 60 and 95 credit progression.
+- Added release-job rules, stale-report rejection, save migration and sandbox clone regressions.
