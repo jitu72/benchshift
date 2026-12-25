@@ -19,3 +19,4 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Unified session install/remove/wiring actions with pure compatibility evaluators.
 - Added persistent settings roundtrips for mute and accessibility values.
 - Added ordered POST fault priority and persisted receipt/baseline records for settlement replay.
+- Final release recipe passed: import, 0-failure headless suite, Linux export, Windows export, and exported Linux smoke.

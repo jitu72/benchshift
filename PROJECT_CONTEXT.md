@@ -7,7 +7,7 @@
 - Repository: `jitu72/benchshift`
 
 ## Current milestone
-M2–M7 implementation in progress; core domain and M1 verified.
+M1–M5 implementation and M7 desktop export verification complete; M6 visual/hardware review pending.
 
 ## Working features
 - Main menu, career/free-build routing
@@ -46,4 +46,4 @@ M2–M7 implementation in progress; core domain and M1 verified.
 - Visual capture script exists, but Xvfb/Blender visual tooling is unavailable on this host.
 
 ## Next executable task
-Run import and tests, fix parser/runtime failures, then expand the catalog and assembly commands.
+Pending: final visual review with a virtual display or graphical host, Blender-authored asset replacement, real Windows/Linux hardware smoke tests, and low/standard profiling.
