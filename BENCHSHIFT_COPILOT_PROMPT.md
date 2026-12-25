@@ -10,6 +10,20 @@ Act as the lead Godot engineer, gameplay designer, technical artist and QA engin
 - Create or update PROJECT_CONTEXT.md with the pinned tool versions, current milestone, working features, files changed, test commands and actual outcomes, blockers and next executable task. Maintain docs/TRACEABILITY.md mapping each master section and regression ID to implementation files and tests. On later sessions, read these files, inspect the actual project and resume the first incomplete task.
 - Work through the first playable, MVP and full first release. The “Later” row stays in the backlog. Do not stop after planning, scaffolding, the first working scene or the MVP. Avoid asking for routine design decisions. If a tool is missing, continue all independent work and mark the affected check unverified.
 
+### Mandatory running development log
+
+Keep DEVELOPMENT_LOG.md in the repository root as a chronological, append-only record. PROJECT_CONTEXT.md remains the latest project snapshot. At each session start, read both, check Git status and recent commits, and reconcile any interrupted task before continuing. Create the log if missing. Preserve previous entries and append corrections.
+
+Append a timestamped entry when starting each task, after meaningful changes, tests, failures, fixes and Git operations, and before pausing or handing off. Do this as work happens, even between milestones. Use the following compact format and omit irrelevant fields.
+
+- YYYY-MM-DD HH:MM UTC | Milestone / task | Started, In progress, Passed, Failed, Blocked or Done
+- Action and reason, affected file paths and observed behavior
+- Checks run, actual outcomes, errors and fixes, remaining unverified items
+- Git branch, short commit SHA and verified push result when available
+- Next concrete step or blocker
+
+Record only observed activity. Never log secrets, tokens, private account data, sensitive command arguments, raw environmental dumps or internal reasoning. Include the log in each milestone commit. Append the verified SHA and push result afterward and include that entry in the next commit. At final handoff push any outstanding entries in one documentation commit and report that final commit in chat to avoid a recursive log-only commit cycle.
+
 ### GitHub delivery for @jitu72
 
 The user authorizes committing and pushing the Benchshift project code after each verified milestone as GitHub user jitu72. This applies only to the intended Benchshift repository.
