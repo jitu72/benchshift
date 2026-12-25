@@ -25,6 +25,7 @@ func _run() -> void:
 	test_twenty_tick_fast_forward()
 	test_settings_roundtrip()
 	test_receipt_and_fault_priority()
+	test_full_catalog_and_profile_restore()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -216,6 +217,17 @@ func test_receipt_and_fault_priority() -> void:
 	report.build_revision = 1
 	var submitted := session.execute({"id":"receipt","expected_revision":session.revision,"action":"SubmitJob"})
 	check(submitted.success and session.receipts.size() == 1, "one receipt created")
+
+func test_full_catalog_and_profile_restore() -> void:
+	check(Catalog.DEFINITIONS.size() == 16, "starter catalog plus Dock36")
+	var profile := {
+		"schema":1,"generation":7,"wallet":95,"reputation":2,
+		"build":{"case":"case.dock36","gpu":"gpu.arclet_l","mains":false,"panel_closed":true}
+	}
+	check(SaveStore.save_profile(profile), "career profile persists")
+	var restored := SaveStore.load_profile()
+	check(int(restored.get("wallet",0)) == 95 and int(restored.get("reputation",0)) == 2, "profile wallet restored")
+	check(str(restored.build.case) == "case.dock36", "profile build restored")
 
 func _reference_build() -> Dictionary:
 	return {

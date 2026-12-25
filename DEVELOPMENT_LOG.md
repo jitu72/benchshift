@@ -25,3 +25,7 @@ Append dated entries below as work occurs. Keep earlier entries intact.
   Added 3D ray picking proxies, target selection, parts tray data cards, right-drag orbit, middle-drag pan and arrow-key camera movement.
   Godot import and headless suite passed with 0 failures.
   Next: rebuild desktop exports and commit/push the interaction pass.
+- 2026-12-25 23:58 UTC | M4 / persistence | In progress, passed
+  Added automatic settlement save and profile/build restore on workshop startup.
+  Added full catalog and profile restoration regression coverage.
+  Godot import and headless suite passed with 0 failures.

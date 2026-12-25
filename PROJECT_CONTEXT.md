@@ -29,6 +29,7 @@ M1–M5 implementation and M7 desktop export verification complete; M6 visual/ha
 - Receipt history, settled run IDs, baseline reports and ordered startup fault priority
 - Receipt overlay and keyboard undo/camera controls
 - Ray picking proxies and right-drag/middle-drag camera navigation
+- Automatic settlement save and profile/build restoration on workshop startup
 - Headless regression runner
 
 ## Test commands

@@ -17,6 +17,14 @@ var orbit_pitch := -12.0
 
 func _ready() -> void:
 	session = BenchshiftSession.new()
+	var profile := SaveStore.load_profile()
+	if !profile.is_empty():
+		session.revision = int(profile.get("generation",0))
+		session.wallet = int(profile.get("wallet",0))
+		session.reputation = int(profile.get("reputation",0))
+		var saved_build: Variant = profile.get("build", {})
+		if saved_build is Dictionary:
+			session.build = saved_build
 	session.committed.connect(_on_committed)
 	session.rejected.connect(_on_rejected)
 	_build_scene()
@@ -283,6 +291,7 @@ func _submit_job() -> void:
 	})
 	if result.success:
 		hint.text = "Delivered • Wallet: %d credits • Reputation: %d" % [session.wallet, session.reputation]
+		_save_profile()
 		_show_receipt()
 
 func _undo() -> void:
