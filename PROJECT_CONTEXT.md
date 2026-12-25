@@ -7,7 +7,7 @@
 - Repository: `jitu72/benchshift`
 
 ## Current milestone
-M1 implementation and headless verification.
+M2–M4 implementation with M1 verified; M5–M7 hardening in progress.
 
 ## Working features
 - Main menu, career/free-build routing
@@ -16,6 +16,8 @@ M1 implementation and headless verification.
 - PCIe8 connection command and state
 - Deterministic 203 W / 66 Arena reference simulation
 - Local JSON save
+- Six-job career rule table with unlock and payout definitions
+- Catalog coverage for all 15 MVP and release parts
 - Headless regression runner
 
 ## Test commands

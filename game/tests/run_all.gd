@@ -15,6 +15,8 @@ func _run() -> void:
 	test_save_roundtrip()
 	test_duplicate_payout()
 	test_career_sandbox_isolation()
+	test_mvp_payout_progression()
+	test_career_goal_rules()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -97,6 +99,21 @@ func test_career_sandbox_isolation() -> void:
 	sandbox.mode = "sandbox"
 	sandbox.build.gpu = ""
 	check(career.build.gpu != "" and sandbox.build.gpu == "", "mode build isolation")
+
+func test_mvp_payout_progression() -> void:
+	var session := BenchshiftSession.new()
+	check(CareerRules.JOBS.job01.fee == 35, "job01 fee 35")
+	check(CareerRules.JOBS.job02.fee == 55 and CareerRules.JOBS.job02.bonus == 5, "job02 fee plus bonus")
+	check(CareerRules.JOBS.job03.fee == 85 and CareerRules.JOBS.job03.bonus == 5, "job03 fee plus bonus")
+
+func test_career_goal_rules() -> void:
+	var build := _reference_build()
+	var report := {"status":"pass","workload":"Arena","metrics":{"score":66,"peak_temp":64.0},"build_revision":0}
+	check(CareerRules.evaluate("job01", build, report) == "", "job01 goal")
+	build.ram = ["ram.r4.8"]
+	check(CareerRules.evaluate("job02", build, report) != "", "job02 one-stick goal")
+	build.ram = ["ram.r4.8", "ram.r4.8"]
+	check(CareerRules.evaluate("job02", build, report) == "", "job02 repaired goal")
 
 func _reference_build() -> Dictionary:
 	return {

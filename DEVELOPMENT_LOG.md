@@ -10,3 +10,5 @@ Append dated entries below as work occurs. Keep earlier entries intact.
 - Implemented the primitive 3D workshop and the Silent Screen repair command path.
 - Added headless regression coverage for reference scores, fit, wrong leads, stale revisions, saves and duplicate payouts.
 - Export presets and test runner are present; Linux and Windows export verification remain pending.
+- Expanded catalog and career rules for all three MVP briefs and three release briefs.
+- Added typed career goal evaluation and payout constants for 35, 60 and 95 credit progression.

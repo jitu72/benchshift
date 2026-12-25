@@ -152,14 +152,18 @@ func _submit_job(candidate: Dictionary) -> String:
 		return "NO_PASSING_REPORT"
 	if int(report.get("build_revision",-1)) != build_revision:
 		return "STALE_REPORT"
-	if active_job == "job01" and int(report.metrics.get("score",0)) >= 60:
-		if completed_jobs.has(active_job):
-			return "ALREADY_SETTLED"
-		completed_jobs[active_job] = true
-		wallet += 35
-		reputation += 1
-		return ""
-	return "GOALS_NOT_MET"
+	if completed_jobs.has(active_job):
+		return "ALREADY_SETTLED"
+	var goal_error: String = CareerRules.evaluate(active_job, candidate, report)
+	if goal_error != "":
+		return goal_error
+	completed_jobs[active_job] = true
+	var job: Dictionary = CareerRules.JOBS.get(active_job, {})
+	wallet += int(job.get("fee", 0))
+	if int(job.get("cap", 0)) > 0:
+		wallet += int(job.get("bonus", 0))
+	reputation += 1
+	return ""
 
 func _fresh_build() -> Dictionary:
 	return {
