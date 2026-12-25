@@ -87,10 +87,38 @@ func _open_free_build() -> void:
 	_open_workshop("sandbox")
 
 func _open_settings() -> void:
-	status_label = Label.new() if status_label == null else status_label
-	status_label.text = "Settings: 100% UI scale • Sound on"
-	status_label.position = Vector2(56, 650)
-	add_child(status_label)
+	for child in get_children():
+		child.queue_free()
+	var background := ColorRect.new()
+	background.color = Color("#10161d")
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+	var panel := VBoxContainer.new()
+	panel.position = Vector2(56,72)
+	panel.add_theme_constant_override("separation",12)
+	add_child(panel)
+	var heading := Label.new()
+	heading.text = "Settings"
+	heading.add_theme_font_size_override("font_size",32)
+	panel.add_child(heading)
+	var settings := SaveStore.load_settings()
+	var scale_label := Label.new()
+	scale_label.text = "UI scale: %d%%" % int(settings.get("ui_scale",100))
+	panel.add_child(scale_label)
+	var mute_button := Button.new()
+	mute_button.text = "Sound: " + ("Muted" if bool(settings.get("mute",false)) else "On")
+	mute_button.custom_minimum_size = Vector2(260,44)
+	mute_button.pressed.connect(func() -> void:
+		settings.mute = !bool(settings.get("mute",false))
+		mute_button.text = "Sound: " + ("Muted" if settings.mute else "On")
+		SaveStore.save_settings(settings)
+	)
+	panel.add_child(mute_button)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(260,44)
+	back.pressed.connect(_build_menu)
+	panel.add_child(back)
 
 func _open_workshop(mode: String) -> void:
 	for child in get_children():

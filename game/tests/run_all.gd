@@ -23,6 +23,7 @@ func _run() -> void:
 	test_assembly_fit_and_generation()
 	test_wiring_pairs()
 	test_twenty_tick_fast_forward()
+	test_settings_roundtrip()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -189,6 +190,12 @@ func test_twenty_tick_fast_forward() -> void:
 	var fast := MachineSim.run_ticks(build, "Arena", true)
 	check(normal.trace.size() == 20 and fast.trace.size() == 20, "20 tick trace")
 	check(normal.metrics.score == 66 and fast.metrics.score == 66, "normal and fast-forward match")
+
+func test_settings_roundtrip() -> void:
+	var settings := {"ui_scale":150,"mute":true,"reduced_motion":true}
+	check(SaveStore.save_settings(settings), "settings save")
+	var loaded := SaveStore.load_settings()
+	check(int(loaded.get("ui_scale",100)) == 150 and bool(loaded.get("mute",false)), "settings roundtrip")
 
 func _reference_build() -> Dictionary:
 	return {

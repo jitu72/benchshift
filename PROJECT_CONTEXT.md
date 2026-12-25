@@ -25,6 +25,7 @@ M2–M7 implementation in progress; core domain and M1 verified.
 - Career inbox with six selectable briefs
 - Unified Session → AssemblyRules/WiringRules command validation
 - Live report panel for draw, score, temperature and status
+- Persistent settings screen with mute, UI scale and reduced-motion values
 - Headless regression runner
 
 ## Test commands

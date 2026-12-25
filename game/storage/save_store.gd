@@ -63,3 +63,22 @@ static func clone_sandbox(profile: Dictionary) -> Dictionary:
 	cloned.receipts = []
 	cloned.mode = "sandbox"
 	return cloned
+
+static func save_settings(settings: Dictionary) -> bool:
+	var file := FileAccess.open("user://settings.json", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(settings))
+	file.flush()
+	file.close()
+	return true
+
+static func load_settings() -> Dictionary:
+	var file := FileAccess.open("user://settings.json", FileAccess.READ)
+	if file == null:
+		return {"ui_scale":100,"mute":false,"reduced_motion":false}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if parsed is Dictionary:
+		return parsed
+	return {"ui_scale":100,"mute":false,"reduced_motion":false}
