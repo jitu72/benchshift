@@ -37,3 +37,6 @@ Append dated entries below as work occurs. Keep earlier entries intact.
   Godot import and headless suite passed with 0 failures.
   Rebuilt Linux and Windows desktop exports; Linux executable passed a headless quit smoke.
   Remaining: real graphical viewport review, Windows launch, visual captures and hardware profiling.
+- 2026-12-25 23:55 UTC | Git delivery | Passed
+  Branch main, commit df65b4f, author Jihadul Islam Jitu <191376148+jitu72@users.noreply.github.com>.
+  Verified headless import and 0-failure regression suite before commit.

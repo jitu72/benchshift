@@ -51,3 +51,6 @@ M1–M7 implementation in progress; core code and desktop exports exist, with vi
 
 ## Next executable task
 Pending: final visual review with a virtual display or graphical host, Blender-authored asset replacement, real Windows/Linux hardware smoke tests, and low/standard profiling.
+
+## Latest delivery
+- Source commit: df65b4f
