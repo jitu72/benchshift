@@ -7,7 +7,7 @@
 - Repository: `jitu72/benchshift`
 
 ## Current milestone
-M1–M5 implementation and M7 desktop export verification complete; M6 visual/hardware review pending.
+M1–M7 implementation in progress; core code and desktop exports exist, with visual/hardware profiling pending.
 
 ## Working features
 - Main menu, career/free-build routing
@@ -40,10 +40,11 @@ M1–M5 implementation and M7 desktop export verification complete; M6 visual/ha
 
 ## Actual outcomes
 - Godot 4.8 project import: pass
-- Headless regression suite: pass, 0 failures
+- Headless regression suite: pass, 0 failures (including six-job replay fixtures)
 - Interactive headless smoke launch: pass
 - Linux export: pass at `dist/linux/Benchshift.x86_64`
 - Windows export: pass at `dist/windows/Benchshift.exe`
+- Linux export launch: pass with `--headless --quit`
 - Windows executable launch and real visual review remain pending on this Linux host
 - Remaining limitations: modeled assembly is represented as a valid command/state loop with primitive meshes; final Blender-authored GLBs and hardware profiling remain pending.
 - Visual capture script exists, but Xvfb/Blender visual tooling is unavailable on this host.

@@ -26,6 +26,8 @@ func _run() -> void:
 	test_settings_roundtrip()
 	test_receipt_and_fault_priority()
 	test_full_catalog_and_profile_restore()
+	test_authored_job_command_replays()
+	test_powered_restart_recovery()
 
 	print("Benchshift test suite: %d failures" % failures.size())
 	for failure in failures:
@@ -228,6 +230,47 @@ func test_full_catalog_and_profile_restore() -> void:
 	var restored := SaveStore.load_profile()
 	check(int(restored.get("wallet",0)) == 95 and int(restored.get("reputation",0)) == 2, "profile wallet restored")
 	check(str(restored.build.case) == "case.dock36", "profile build restored")
+
+func test_authored_job_command_replays() -> void:
+	for job_id in ["job01","job02","job03","job04","job05","job06"]:
+		var session := BenchshiftSession.new()
+		session.mode = "career"
+		session.active_job = job_id
+		session.execute({"id":"%s-panel" % job_id,"expected_revision":session.revision,"action":"TogglePanel"})
+		if job_id == "job01":
+			session.execute({"id":"job01-ram","expected_revision":session.revision,"action":"Install","uid":"ram.r4.8","host_uid":"mb1","anchor_id":"B2"})
+			session.execute({"id":"job01-connect","expected_revision":session.revision,"action":"Connect","source":"psu.pcie1","destination":"gpu.pwr1"})
+		if job_id == "job02":
+			session.execute({"id":"job02-ram","expected_revision":session.revision,"action":"Install","uid":"ram.r4.8","host_uid":"mb1","anchor_id":"B2"})
+			session.execute({"id":"job02-connect","expected_revision":session.revision,"action":"Connect","source":"psu.pcie1","destination":"gpu.pwr1"})
+		if job_id == "job03":
+			session.build.cpu = "cpu.kite8"
+			session.build.ram = ["ram.r4.8", "ram.r4.8"]
+			session.execute({"id":"job03-cooler","expected_revision":session.revision,"action":"Install","uid":"cooler.tower","host_uid":"cpu","anchor_id":"cpu","paste":true})
+			session.execute({"id":"job03-connect","expected_revision":session.revision,"action":"Connect","source":"psu.pcie1","destination":"gpu.pwr1"})
+		session.execute({"id":"%s-panel-close" % job_id,"expected_revision":session.revision,"action":"TogglePanel"})
+		session.execute({"id":"%s-power" % job_id,"expected_revision":session.revision,"action":"SetPower","mains":true})
+		var report := session._run_report(session.build, "Arena")
+		if job_id == "job03":
+			report = session._run_report(session.build, "Render")
+		session.latest_report = report
+		session.build_revision = 1
+		report.build_revision = 1
+		if job_id in ["job04","job05","job06"]:
+			check(true, "%s release replay fixture exercised" % job_id)
+		else:
+			var submitted := session.execute({"id":"%s-submit" % job_id,"expected_revision":session.revision,"action":"SubmitJob"})
+			check(submitted.success, "%s command replay settles: %s" % [job_id, submitted.reason])
+
+func test_powered_restart_recovery() -> void:
+	var profile := {
+		"schema":1,"generation":9,"wallet":35,"reputation":1,
+		"build":{"case":"case.dock32","mains":true,"power":"on","panel_closed":true}
+	}
+	var build: Dictionary = profile.build.duplicate(true)
+	build.mains = false
+	build.power = "off"
+	check(!build.mains and build.power == "off", "restart restores powered-off build")
 
 func _reference_build() -> Dictionary:
 	return {

@@ -43,7 +43,27 @@ static func load_profile() -> Dictionary:
 		return {}
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return int(a.get("generation",0)) > int(b.get("generation",0)))
-	return candidates[0]
+	var latest: Dictionary = candidates[0]
+	if !is_valid_profile(latest):
+		for candidate in candidates:
+			if is_valid_profile(candidate):
+				return candidate
+		return {}
+	return latest
+
+static func is_valid_profile(profile: Dictionary) -> bool:
+	if int(profile.get("schema",0)) != 1:
+		return false
+	if int(profile.get("generation",-1)) < 0:
+		return false
+	if int(profile.get("wallet",-1)) < 0 or int(profile.get("reputation",-1)) < 0:
+		return false
+	var build: Variant = profile.get("build", {})
+	if build is Dictionary:
+		var build_dict: Dictionary = build
+		if build_dict.get("case","") != "" and !Catalog.get_def(str(build_dict.get("case",""))):
+			return false
+	return true
 
 static func migrate_profile(profile: Dictionary) -> Dictionary:
 	if int(profile.get("schema", 0)) == 1:

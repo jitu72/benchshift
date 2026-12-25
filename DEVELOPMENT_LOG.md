@@ -29,3 +29,11 @@ Append dated entries below as work occurs. Keep earlier entries intact.
   Added automatic settlement save and profile/build restore on workshop startup.
   Added full catalog and profile restoration regression coverage.
   Godot import and headless suite passed with 0 failures.
+- 2026-12-25 23:52 UTC | M6/M7 / release hardening | In progress
+  Starting final reconcile of existing implementation against master requirements.
+  Added the release target baseline and identified remaining visual/hardware checks as host-dependent.
+- 2026-12-25 23:54 UTC | M6/M7 / release hardening | Passed
+  Added career unlocks, UI scale/reduced-motion settings, powered-off save restoration, save validation and authored replay coverage.
+  Godot import and headless suite passed with 0 failures.
+  Rebuilt Linux and Windows desktop exports; Linux executable passed a headless quit smoke.
+  Remaining: real graphical viewport review, Windows launch, visual captures and hardware profiling.

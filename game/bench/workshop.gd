@@ -25,6 +25,9 @@ func _ready() -> void:
 		var saved_build: Variant = profile.get("build", {})
 		if saved_build is Dictionary:
 			session.build = saved_build
+			# Persistence restores a physically safe, powered-off machine.
+			session.build.mains = false
+			session.build.power = "off"
 	session.committed.connect(_on_committed)
 	session.rejected.connect(_on_rejected)
 	_build_scene()
